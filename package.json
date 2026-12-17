@@ -1,0 +1,16 @@
+{
+  "name": "evilorganization",
+  "version": "1.0.0",
+  "description": "EVIL ORGANIZATION — a tile-based, turn-based strategy game in plain HTML/CSS/JS",
+  "private": true,
+  "scripts": {
+    "start": "python3 -m http.server 8080 --bind 0.0.0.0",
+    "test": "node test/smoke.js && node test/bot.js && node test/dom.js",
+    "test:smoke": "node test/smoke.js",
+    "test:bot": "node test/bot.js",
+    "test:dom": "node test/dom.js"
+  },
+  "devDependencies": {
+    "jsdom": "^24.0.0"
+  }
+}

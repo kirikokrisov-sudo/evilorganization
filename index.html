@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EVIL ORGANIZATION — Tile Operations</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="app">
+
+  <header id="topbar">
+    <div class="logo">☠ EVIL&nbsp;ORGANIZATION</div>
+    <div class="resources">
+      <span class="res" id="res-credits" title="Credits — pay for structures">💰 200 <i>+0</i></span>
+      <span class="res" id="res-power" title="Power — advanced structures">⚡ 60 <i>+0</i></span>
+      <span class="res" id="res-intel" title="Intel — research &amp; Global Domination (12)">🧠 0 <i>+0</i></span>
+    </div>
+    <div class="turn-info">
+      <span id="turn-label">Turn 1 / 40</span>
+      <span id="ap-pips" title="Action points left this turn"></span>
+      <span id="diff-badge" title="Rival difficulty">Normal</span>
+      <button id="btn-end" class="primary">End Turn ⏎</button>
+    </div>
+  </header>
+
+  <aside class="panel" id="left">
+    <h2>Construction</h2>
+    <div id="build-palette"></div>
+    <h2>Tile Inspector</h2>
+    <div id="inspector" class="inspector">Hover a tile to inspect it.</div>
+    <h2>Selection</h2>
+    <div id="sel-info" class="inspector">Nothing selected.</div>
+  </aside>
+
+  <main class="stage">
+    <div id="grid" role="grid" aria-label="Operations map"></div>
+    <div id="hint">Select a build order, then click a highlighted tile. Click your🕵️ to move or fight.</div>
+  </main>
+
+  <aside class="panel" id="right">
+    <h2>Operations</h2>
+    <div id="objectives"></div>
+    <h2>Comms Log</h2>
+    <div id="log"></div>
+    <details id="help">
+      <summary>How to play</summary>
+      <ol>
+        <li>Build <b>Factories</b> 💰 and <b>Reactors</b> ⚡ to grow your economy (2 AP each).</li>
+        <li>Collect <b>3🧠</b> to unlock <b>Sinister Labs</b> (more intel), <b>5🧠</b> for <b>Doom Towers</b>.</li>
+        <li>Move your 🕵️ agent (1 AP/step) to explore the fog and extend your building range.</li>
+        <li><b>Win</b> by banking <b>12 intel</b> (Global Domination) or destroying the rival HQ 🏯.</li>
+        <li><b>Lose</b> if the rival does either first — or is ahead at turn 40.</li>
+      </ol>
+      <p class="keys">Keys: <b>1–4</b> build · <b>M</b> agent · <b>E</b> end turn · <b>Esc</b> cancel · <b>`</b> debug</p>
+    </details>
+  </aside>
+
+</div>
+
+<div id="toast-wrap"></div>
+
+<!-- Playtest / debug panel (toggle with `) -->
+<div id="debug" class="hidden">
+  <div class="dbg-title">PLAYTEST CONSOLE <button id="dbg-close" title="Close">✕</button></div>
+  <div class="dbg-grid">
+    <button data-act="reveal">Reveal map</button>
+    <button data-act="status">Status→console</button>
+    <button data-act="giveCredits">+500💰</button>
+    <button data-act="givePower">+200⚡</button>
+    <button data-act="giveIntel">+10🧠</button>
+    <button data-act="unlockAll">Unlock all</button>
+    <button data-act="giveAp">+4 AP</button>
+    <button data-act="endTurn">End turn</button>
+    <button data-act="autoplay5">Auto ×5 turns</button>
+    <button data-act="damageRivalHQ">Smite rival HQ</button>
+    <button data-act="spawnRivalAgent">Raid at my base</button>
+    <button data-act="cycleDifficulty">Difficulty→…</button>
+    <button data-act="win">Force victory</button>
+    <button data-act="lose">Force defeat</button>
+    <button data-act="reset">New map</button>
+  </div>
+</div>
+
+<!-- Start screen -->
+<div id="overlay-start" class="overlay">
+  <div class="card">
+    <div class="card-kicker">A TILE-BASED STRATEGY GAME</div>
+    <h1>EVIL ORGANIZATION</h1>
+    <p class="lede">The world needs a supervillain. <b>You</b> answered the listing.
+    Out-research, out-build and out-gun <b>OmniSynth Industries</b> across a hostile island grid.</p>
+    <ul class="rules">
+      <li><b>💰 ⚡</b> — build Factories &amp; Reactors to fund your empire.</li>
+      <li><b>🧠</b> — spend on research; hold <b>12</b> to win by Global Domination.</li>
+      <li><b>🗼</b> — Doom Towers shoot enemies in range at the end of your turn.</li>
+      <li><b>🕵️</b> — your agent explores the fog and extends where you may build.</li>
+    </ul>
+    <div class="diff-row" id="diff-row">
+      <span class="diff-label">Rival difficulty:</span>
+      <label><input type="radio" name="diff" value="easy"><span>Easy</span></label>
+      <label><input type="radio" name="diff" value="normal" checked><span>Normal</span></label>
+      <label><input type="radio" name="diff" value="hard"><span>Hard</span></label>
+    </div>
+    <div class="seed-row">
+      <label for="seed-input">Map seed</label>
+      <input id="seed-input" type="text" placeholder="blank = random" autocomplete="off">
+    </div>
+    <button id="btn-start" class="primary big">▸ BEGIN OPERATION</button>
+    <p class="foot">Tip: press <b>`</b> in-game for the playtest console.</p>
+  </div>
+</div>
+
+<!-- Game over screen -->
+<div id="overlay-end" class="overlay hidden">
+  <div class="card">
+    <div class="card-kicker" id="end-kicker">OPERATION COMPLETE</div>
+    <h1 id="end-title">VICTORY</h1>
+    <p class="lede" id="end-reason"></p>
+    <div id="end-stats" class="end-stats"></div>
+    <div class="end-row">
+      <button id="btn-again" class="primary big">▸ NEW OPERATION</button>
+      <button id="btn-replay" class="ghost big">↻ SAME SEED</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/map.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/playtest.js"></script>
+</body>
+</html>
